@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+    <head>
+<title>
+    Private AI assistant (from Shayan)
+</title>
+
+<style>
+    body{
+        background-color: hsl(200, 8%, 12%);
+
+    }
+
+    h1{
+        color: rgb(255, 255, 255)
+    }
+
+    .search-area {
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        margin-top: 40px;
+       
+
+
+       
+    }
+
+    .search-bar {
+        width: 600px;
+        height: 35px;
+        border-radius: 19px;
+        border: none;
+        background-color: rgb(239, 239, 239);
+       
+
+        
+        
+
+    }
+
+    .text-above-search {
+        display: flex;
+        justify-content: center;
+        color: rgb(185, 100, 44);
+        margin-top: 200px;
+        font-size: 30px;
+    }
+
+    .send-button {
+        background-color:white ; 
+        border-color:rgb(185, 100, 44) ; 
+        height: 36px;
+        width: 75px;
+        border-radius: 2px ;
+        cursor: pointer;  
+        border-width: 1px ;
+        color:rgb(185, 100, 44);
+        border-style: solid;
+        font-family: Arial, Helvetica, sans-serif;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        border-radius: 20px;
+        font-family:Georgia, 'Times New Roman', Times, serif;
+        
+        
+    }
+    .send-button:hover {
+        background-color: rgb(185, 100, 44);
+            color: white;
+    }
+
+    .button-area {
+        display: flex;
+        justify-content: center;
+    }
+
+    .massageai {
+        color: aliceblue;
+    }
+
+
+    .clear-button {
+        background-color:white ; 
+        border-color:rgb(150, 44, 185) ; 
+        height: 36px;
+        width: 75px;
+        border-radius: 2px ;
+        cursor: pointer;  
+        border-width: 1px ;
+        color:rgb(150, 44, 185);
+        border-style: solid;
+        font-family: Arial, Helvetica, sans-serif;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        border-radius: 20px;
+        font-family:Georgia, 'Times New Roman', Times, serif;
+      
+    }
+
+    .clear-button:hover {
+        background-color: rgb(150, 44, 185);
+            color: white;
+    }
+
+    .chat-box {
+         
+        color: rgb(255, 255, 255);
+        font-family: 'Times New Roman', Times, serif;
+        width: 600px;
+        margin-top: -200px;
+        width: 100%;
+    max-width: 1000px;            /* Keeps the chat box from stretching too wide */
+    height: 400px;
+    background: rgb(18, 18, 18);
+    border: 1px solid #8335cc;
+    border-radius: 25px;
+    padding: 15px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+   
+   
+    
+    
+        
+        
+    }
+
+    .center {
+         display: flex;
+    
+    /* Center horizontally (left-to-right) */
+    justify-content: center; 
+    
+    /* Center vertically (top-to-bottom) */
+    align-items: center;     
+    
+    /* CRUCIAL: Makes the body take up 100% of the viewport height */
+    min-height: 100vh;
+    }
+    
+</style>
+    </head>
+
+    <body>
+
+        
+<h1>
+   Welcome to your private Chatbot ! (from Shayan)
+</h1>
+
+<p class="text-above-search">
+    <strong> Lets start , when you are ready :) </strong>
+</p>
+<div class="search-area">
+
+    
+<p>
+
+    
+<input class="search-bar" placeholder="      Ask a question "  id ="user-input">
+<button  onclick="document.getElementById('chat-box').innerHTML = '';"
+  class="clear-button">
+    <strong>Clear</strong>
+</button>
+</p>
+</div>
+
+<div class="button-area"> <button onclick = 'sendMessage()'  class="send-button" >
+    <strong>Ok</strong>
+</button>
+
+</div>
+<div class="center">
+<div class = "chat-box"   id ="chat-box">
+
+</div>
+</div>
+<script>
+
+async function sendMessage() {
+            // 1. Target the element and grab the value
+            const inputField = document.getElementById('user-input');
+            const userText = inputField.value.trim();
+            
+            if (!userText) return;
+
+            // 2. Clear the screen's input box
+            inputField.value = "";
+
+            // 3. Launch it to your Python server
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: userText })
+            });
+        
+            
+            // (We will add the code to read the AI stream right here next!)
+
+            // 4. Create a brand new <div> element to hold the AI's response text
+    const chatBox = document.getElementById('chat-box');
+    const aiMessageDiv = document.createElement('div');
+    aiMessageDiv.className = 'message ai'; // (Optional: for CSS styling)
+    aiMessageDiv.innerHTML = `<b>AI:</b> `;
+    chatBox.appendChild(aiMessageDiv); // Push this empty container onto the webpage
+
+    // 5. Open a connection reader to grab data fragments from Python
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    // 6. Loop continuously to read incoming words until the AI is finished
+    while (true) {
+        // Read a data packet from the stream pipeline
+        const { done, value } = await reader.read();
+        if (done) break; // If Python says "I'm done", exit the loop
+
+        // Convert the raw binary data packet into readable text string
+        const chunkText = decoder.decode(value, { stream: true });
+        
+        // CRUCIAL: Inject the new word fragment into your HTML layout live!
+        aiMessageDiv.innerHTML += chunkText;
+        
+        // Auto-scroll the box so you always see the latest word
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+        }
+</script>
+    </body>
+</html>
